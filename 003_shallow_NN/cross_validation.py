@@ -13,10 +13,8 @@ K_FOLDS = 5
 RESTARTS = 3
 EPOCHS = 100
 BATCH_SIZE = 64
-# Fraction of the dataset used (1.0 = all data; lower values only to speed up the experiments)
 DATA_PERCENTAGE = 1.0
 SEED = 42
-# Weight of the relative spread in the selection score (bias/variance trade-off)
 SPREAD_WEIGHT = 1.0
 
 
@@ -24,7 +22,6 @@ def main():
     tf.keras.utils.set_random_seed(SEED)
     x, y = m.load_data(DATA_PERCENTAGE, SEED)
 
-    # Hold out a final test set, never used during model selection
     all_indices = np.arange(len(x))
     development_idx, final_test_idx = train_test_split(all_indices, test_size=0.2, random_state=SEED)
     kfold = KFold(n_splits=K_FOLDS, shuffle=True, random_state=SEED)
@@ -62,7 +59,7 @@ def main():
             histories[hidden_units].append(results)
             print(f"  Fold {fold}/{K_FOLDS}: best restart {best['restart']} -> fold test MSE = {best['mse']:.6f}")
 
-        # Statistics on the k estimates: median and interquartile range
+        # Statistics on the k estimates: median and quartiles
         lower, typical, upper = np.percentile(fold_mse, [25, 50, 75])
         # Relative spread (log-scale reasoning); eps avoids division by zero if the median is 0
         relative_iqr = (upper - lower) / max(typical, np.finfo(float).eps)
@@ -91,10 +88,6 @@ def main():
 
     # Explanation of the choice (bias/variance dilemma)
     print(f"\nSelected h = {selected_h} with score = median MSE * (1 + relative IQR).")
-    print("The median measures the typical error (bias), the relative IQR measures how stable")
-    print("the error is across folds (variance / generalisation). Using the relative IQR instead")
-    print("of the absolute one compares spreads on a log scale, since larger errors tend to vary more.")
-    print("A small h underfits (high median); a large h may give a low median but a wider spread.")
 
     # Final model: retrain the selected h on the development set and test on the held-out set
     final_train_idx, final_validation_idx = train_test_split(development_idx, test_size=0.2, random_state=SEED)
