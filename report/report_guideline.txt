@@ -1,0 +1,14 @@
+Things that a report (and thesis, and paper in general) may contain. These are not hard prescriptions, especially for a brief report, but technical/scientific writing has an established standard that should be followed unless there are good reasons not to do so.
+
+Title, author, date; publication name (e.g., "IEEE Transactions on Neural Networks" or "European Symposium on Artificial neural Networks" or "DIBRIS Technical report no. 1" or "Report for the Machine Learning course")
+Abstract: summary of all content in no more than 1/2 page, less if the paper is short (<5-6 pages) as is the case for the reports required for this course.
+Introduction: state the problem, describe what is known about how to solve it ("state of the art").
+Description of your approach.
+Details about your approach: formulas, techniques adopted to solve the problem, optimizations you have decided to implement, problems you have met.
+Description of your experiments, data you have used, programs you have written, test you have done
+Details about your experiments: list the results, put the numbers in tables, plot other numbers in graphs. Comment anything remotely interesting.
+Draw critical conclusions on your approach based on results. Is it a good approach? Would you have done it differently after seeing the results? What are the overall strengths and weaknesses? Plan possible future work to address the latter.
+Bibliography. Any statement you make should be either proved (possibly in theory, otherwise experimentally) or backed up by citing a paper or book that proves it. Citations in the text may be very compact, like numbers in square brackets [1]; all the sources should be listed in a final section, titled "Bibliography" or "References", and must be as complete as needed to retrieve the cited source (for a paper in a journal, at least authors, title, journal, volume, pages, year must be included).
+On the practical side, to obtain some result it is quicker to use word processing software to prepare your paper. But to obtain good quality results with word processing software is a lengthy and frustrating job. Professional scientific and technical papers are much more easily prepared with suitable software like Latex  You don't have to take care of the order of bibliographic citations, the math style in equations, or the spacing of titles, for instance.
+
+If you use Latex with a dedicated editor-IDE and use the IEEEtran document class (automatically installed by an editor-IDE, otherwise available here), your report will easily have a  professional appearance even if you only take care of the content and do nothing about formatting: everything will be automatic.

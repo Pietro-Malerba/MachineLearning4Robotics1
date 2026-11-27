@@ -4,3 +4,13 @@
 
 # Ignore Python cache files
 __pycache__/
+
+# Ignore latex intermediate files
+*.aux
+*.log
+*.out
+*.toc
+
+# Ignore images and figures
+*.png
+*.jpg
