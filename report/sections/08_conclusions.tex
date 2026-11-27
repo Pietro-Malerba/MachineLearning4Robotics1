@@ -1,0 +1,15 @@
+% ============================================================================
+\section{Conclusions and Future Work}
+\label{sec:conclusions}
+% ============================================================================
+
+For Lab~4, the shallow Keras autoencoder provides a fast, effective baseline for both 2-D unsupervised embedding and masked image restoration. Its primary strengths are architectural simplicity, rapid convergence with Adam ($< 1$ minute on CPU), and clear interpretability of both the 2-D latent plane and failure modes under heavy masking.
+
+At the same time, the experiments highlight three clear weaknesses that we would address differently in follow-up work:
+\begin{itemize}
+  \item \textbf{Shallow fully connected capacity:} Flattening images discards 2-D spatial locality, causing blurry reconstructions under large patches; a convolutional denoising autoencoder with ReLU activations would better preserve sharp local strokes.
+  \item \textbf{Loss function and pixel range:} Using a linear output with MSE allows minor out-of-range predictions and averages multimodal uncertainty at $\ge 70\%$ occlusion; a sigmoid output with binary cross-entropy loss (or perceptual/SSIM evaluation alongside MSE) is better matched to $[0,1]$ digit intensities.
+  \item \textbf{Masking signal:} Using $v_{\text{mask}} = 1.0$ explicitly flags which pixels were masked; evaluating zero-erasure ($v_{\text{mask}} = 0.0$, indistinguishable from background) would test harder blind inpainting.
+\end{itemize}
+
+\todo{Integrate final cross-lab conclusions summarizing Labs~1--4 once Sections~\ref{sec:lab1}--\ref{sec:lab3} are completed.}

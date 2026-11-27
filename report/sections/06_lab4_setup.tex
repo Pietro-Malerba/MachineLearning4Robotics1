@@ -1,0 +1,42 @@
+% ============================================================================
+\section{Lab 4: Experimental Setup and Code Organization}
+\label{sec:lab4_setup}
+% ============================================================================
+
+Experiments were conducted on the digit pair $\mathcal{C} = (5, 7)$ using Keras (TensorFlow backend) and NumPy in the repository folder \texttt{004\_basic\_autoencoder/}. The filtered dataset contains:
+\begin{itemize}
+  \item \textbf{Training set:} $11{,}686$ samples ($5{,}421$ of digit~5; $6{,}265$ of digit~7), shape $(11686, 784)$, \texttt{float32} in $[0.0, 1.0]$.
+  \item \textbf{Test set:} $1{,}920$ samples ($892$ of digit~5; $1{,}028$ of digit~7), shape $(1920, 784)$, \texttt{float32} in $[0.0, 1.0]$.
+\end{itemize}
+
+The codebase is modularized into four simple scripts:
+\begin{itemize}
+  \item \texttt{data.py}: parametric MNIST loading, class filtering, normalization, and flattening (\texttt{load\_mnist\_pair}).
+  \item \texttt{autoencoder.py}: functional Keras model builder (\texttt{build\_autoencoder}) and multi-trial trainer (\texttt{train\_autoencoder}).
+  \item \texttt{masking.py}: horizontal, vertical, patch, and mixed occlusion generator (\texttt{apply\_masks}).
+  \item \texttt{main.py}: reproducible runner for Task~2 and Task~3, generating metrics and figures.
+\end{itemize}
+
+Table~\ref{tab:hyperparams} summarizes the training configurations used in both tasks. For Task~3 evaluation, we sweep six matched occlusion levels across all three mask types so that horizontal, vertical, and patch masks cover nearly identical pixel fractions: $14\%$ ($4$ rows/cols; $11\times 10$ patch), $29\%$ ($8$; $15\times 15$), $43\%$ ($12$; $18\times 19$), $57\%$ ($16$; $21\times 21$), $71\%$ ($20$; $24\times 23$), and $86\%$ ($24$; $26\times 26$).
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Hyperparameters for Lab~4 Experiments ($\mathcal{C} = (5, 7)$).}
+  \label{tab:hyperparams}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Parameter} & \textbf{Task 2 (Embed)} & \textbf{Task 3 (Restore)} \\
+    \midrule
+    Hidden units ($m$) & $2$ & $128$ \\
+    Hidden activation & Sigmoid & Sigmoid \\
+    Output activation & Linear & Linear \\
+    Hidden init & $\mathcal{U}(-0.7, 0.7)$ & $\mathcal{U}(-0.7, 0.7)$ \\
+    Optimizer & Adam ($10^{-3}$) & Adam ($10^{-3}$) \\
+    Batch / Epochs & $64$ / $50$ & $64$ / $40$ \\
+    Train samples & $11{,}686$ & $23{,}372$ ($2\times$) \\
+    Target / Trials & $0.07$ / $5$ & $0.03$ / $2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

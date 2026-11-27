@@ -1,0 +1,15 @@
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+The Machine Learning laboratory sequence progresses from classical probabilistic and instance-based models to shallow feedforward networks and representation-learning architectures. While Labs~1--3 address supervised classification using Naive Bayes, $k$-Nearest Neighbors ($k$-NN), and shallow neural networks, Lab~4 shifts focus to \emph{autoencoders}---neural networks trained to reconstruct their own inputs through a constrained or corrupted intermediate representation.
+
+Historically, autoencoders were introduced for nonlinear dimensionality reduction and feature extraction, generalizing Principal Component Analysis (PCA) when nonlinear activations such as the logistic sigmoid are used in the bottleneck layer. Later work on \emph{denoising autoencoders} demonstrated that training a network to recover clean inputs from corrupted versions forces the hidden layer to capture structural regularities of the data manifold rather than learning an identity mapping.
+
+On handwritten digit benchmarks such as MNIST, shallow autoencoders provide a transparent testbed to study two central questions:
+\begin{enumerate}
+  \item Can an extreme 2-unit bottleneck trained purely by reconstruction error organize distinct digit classes into separable regions of a 2-D latent plane?
+  \item When larger hidden capacity is available, how effectively can a shallow MLP restore images occluded by different mask geometries, and at what corruption level does reconstruction break down?
+\end{enumerate}
+
+The remainder of this report provides structured placeholders for Labs~1--3 (Sections~\ref{sec:lab1}--\ref{sec:lab3}) and a complete theoretical, experimental, and critical analysis of Lab~4 (Sections~\ref{sec:lab4_approach}--\ref{sec:conclusions}).

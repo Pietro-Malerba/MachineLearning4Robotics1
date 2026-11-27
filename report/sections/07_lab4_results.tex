@@ -1,0 +1,69 @@
+% ============================================================================
+\section{Lab 4: Results and Discussion}
+\label{sec:lab4_results}
+% ============================================================================
+
+\subsection{Task 2: 2-D Latent Space Embedding}
+With Adam ($\eta = 10^{-3}$), the $784 \rightarrow 2 \rightarrow 784$ autoencoder converged on Trial~1/5, achieving a final training MSE of $0.04634$ and a test MSE of $0.04600$---well below the $0.07$ threshold.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figures/embedding_5_7.png}
+  \caption{Test-set 2-D hidden-layer embeddings ($\mathbf{h}_i \in (0,1)^2$) produced by the Task~2 autoencoder for digits~5 and~7 (Test MSE $= 0.0460$).}
+  \label{fig:embedding}
+\end{figure}
+
+Figure~\ref{fig:embedding} plots the test-set hidden activations $\mathbf{h}_i = (h_{i,1}, h_{i,2})$. Even though no class labels were provided during training, the two classes occupy largely distinct areas of $[0,1]^2$:
+\begin{itemize}
+  \item \textbf{Digit~5} concentrates on the left side ($h_1 \approx 0.05$--$0.40$), spanning $h_2 \approx 0.05$--$0.95$ with highest density in the upper-left quadrant.
+  \item \textbf{Digit~7} concentrates on the right side ($h_1 \approx 0.50$--$0.92$), with a curved tail extending into the bottom region ($h_2 \approx 0.05$--$0.20$).
+\end{itemize}
+Moderate overlap occurs only along a narrow band near the bottom-left boundary ($h_1 \in [0.15, 0.35], h_2 \in [0.08, 0.25]$), likely corresponding to visually ambiguous slanted strokes.
+
+\subsection{Task 3: Masked Image Restoration}
+Training the $128$-unit restoration autoencoder on $2\times$ mixed masks yielded a training MSE of $0.03091$ on Trial~1 and $0.03117$ on Trial~2 (selecting Trial~1). Figure~\ref{fig:task3_examples} shows qualitative restorations across horizontal stripes, vertical stripes, and rectangular patches at $\approx 29\%$ occlusion. Both digits are faithfully recovered across all three geometries, though the unusually looped sample of digit~5 reconstructs slightly softer toward a canonical~5 (per-image MSE $\approx 0.060$--$0.066$) while digit~7 is restored very sharply (MSE $\approx 0.008$--$0.020$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/task3_examples_5_7.png}
+  \caption{Task~3 visual restoration examples at $\approx 29\%$ occlusion across horizontal stripes ($8$ rows), vertical stripes ($8$ columns), and rectangular patches ($15\times 15$). Each triplet shows the masked input, network reconstruction (with per-sample MSE), and original image.}
+  \label{fig:task3_examples}
+\end{figure*}
+
+Table~\ref{tab:mask_sweep} reports the full quantitative sweep across all six coverage levels, three mask types, and two classes, while Figure~\ref{fig:task3_sweep} pairs these curves with progressive visual examples from $14\%$ to $86\%$ patch occlusion.
+
+\begin{table*}[t]
+  \centering
+  \caption{Task~3 Test MSE across Mask Coverage, Mask Geometry, and Digit Class ($\mathcal{C} = (5, 7)$).}
+  \label{tab:mask_sweep}
+  \begin{tabular}{lccccccccc}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Horizontal Stripe}} & \multicolumn{3}{c}{\textbf{Vertical Stripe}} & \multicolumn{3}{c}{\textbf{Rectangular Patch}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+    \textbf{Masked \%} & \textbf{All} & \textbf{Digit 5} & \textbf{Digit 7} & \textbf{All} & \textbf{Digit 5} & \textbf{Digit 7} & \textbf{All} & \textbf{Digit 5} & \textbf{Digit 7} \\
+    \midrule
+    14\% & 0.01999 & 0.02366 & 0.01681 & 0.01993 & 0.02335 & 0.01696 & 0.02814 & 0.03176 & 0.02499 \\
+    29\% & 0.02433 & 0.02879 & 0.02047 & 0.02482 & 0.02863 & 0.02152 & 0.03451 & 0.03944 & 0.03023 \\
+    43\% & 0.02947 & 0.03419 & 0.02538 & 0.03250 & 0.03603 & 0.02944 & 0.04174 & 0.04712 & 0.03707 \\
+    57\% & 0.03635 & 0.04168 & 0.03172 & 0.04351 & 0.04664 & 0.04080 & 0.04991 & 0.05522 & 0.04531 \\
+    71\% & 0.04666 & 0.05277 & 0.04136 & 0.05559 & 0.05945 & 0.05224 & 0.05709 & 0.06366 & 0.05139 \\
+    86\% & 0.05749 & 0.06551 & 0.05053 & 0.06149 & 0.06584 & 0.05772 & 0.06131 & 0.06555 & 0.05763 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/task3_mask_sweep_5_7.png}
+  \caption{Top: Progressive patch occlusion from $14\%$ to $86\%$ for one test~5 and one test~7 (paired Masked $\mid$ Reconstructed). Bottom: Mean test MSE versus masked pixel percentage broken down by mask geometry (left) and digit class (right).}
+  \label{fig:task3_sweep}
+\end{figure*}
+
+Three clear patterns emerge from Table~\ref{tab:mask_sweep} and Figure~\ref{fig:task3_sweep}:
+\begin{enumerate}
+  \item \textbf{Maximum tolerable masking and MSE threshold:} Visually, reconstructions preserve the digit class and primary stroke geometry up to roughly $43\%$--$57\%$ occlusion (stripes remain legible at $57\%$, patches up to $43\%$--$57\%$). At $71\%$ and $86\%$ occlusion, insufficient unmasked stroke information remains: in Figure~\ref{fig:task3_sweep}, the heavily occluded digit~7 collapses into a blurry, class-ambiguous 5-like prototype (overall MSE $0.047$--$0.061$). Combining visual inspection with Table~\ref{tab:mask_sweep} yields an empirical acceptability threshold around $\text{MSE} \approx 0.040$--$0.045$.
+  \item \textbf{Class-dependent performance:} Digit~7 consistently attains lower reconstruction MSE than digit~5 across every condition (by roughly $0.007$--$0.011$), because handwritten~7s consist of straighter, more regular strokes with lower intra-class variance than~5s.
+  \item \textbf{Mask-geometry sensitivity:} Rectangular patches incur higher MSE than stripes between $14\%$ and $71\%$ ($0.0281$ vs.\ $0.0199$ at $14\%$; $0.0499$ vs.\ $0.0364$--$0.0435$ at $57\%$), because a compact 2-D block can cover most of the central digit body simultaneously, whereas stripes leave context visible on both sides. Above $\approx 40\%$ occlusion, vertical stripes also degrade faster than horizontal stripes ($0.0435$ vs.\ $0.0364$ at $57\%$), because digits are taller than wide and a wide vertical band can erase the entire central stem.
+\end{enumerate}
+
+\todo{Optional Lab~4 extension: Run \texttt{main.py} with a second digit pair (e.g., \texttt{CLASSES = (4, 2)} or \texttt{(1, 7)}) and note whether class separation and the $\text{MSE} \approx 0.040$--$0.045$ threshold hold consistently.}

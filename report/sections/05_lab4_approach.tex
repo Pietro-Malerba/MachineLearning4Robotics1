@@ -1,0 +1,39 @@
+% ============================================================================
+\section{Lab 4: Basic Autoencoder -- Approach and Formulation}
+\label{sec:lab4_approach}
+% ============================================================================
+
+\subsection{Task 1: Parametric Data Preparation}
+Let $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$ denote a subset of MNIST, where each raw grayscale image $\mathbf{I}_i \in \{0,\dots,255\}^{28\times 28}$ is filtered parametrically by choosing any pair of distinct digit classes $\mathcal{C} = (c_0, c_1) \subset \{0,\dots,9\}$. To feed images into a multilayer perceptron, each matrix is cast to single-precision floating point, rescaled to $[0,1]$ via division by $255$, and flattened into a vector $\mathbf{x}_i \in [0,1]^{d}$ with $d = 28 \times 28 = 784$.
+
+\subsection{Task 2: 2-D Bottleneck Autoencoder}
+We build a shallow two-layer MLP autoencoder with $d = 784$ input/output units and $m = 2$ hidden units:
+\begin{align}
+  \mathbf{h}_i &= f_{\text{enc}}(\mathbf{x}_i) = \sigma(\mathbf{W}_1 \mathbf{x}_i + \mathbf{b}_1), \quad \mathbf{h}_i \in (0,1)^2, \label{eq:encoder} \\
+  \hat{\mathbf{x}}_i &= f_{\text{dec}}(\mathbf{h}_i) = \mathbf{W}_2 \mathbf{h}_i + \mathbf{b}_2, \quad \hat{\mathbf{x}}_i \in \mathbb{R}^{784}, \label{eq:decoder}
+\end{align}
+where $\sigma(z) = (1 + e^{-z})^{-1}$ is the element-wise logistic sigmoid, the decoder output layer is linear, $\mathbf{W}_1 \in \mathbb{R}^{2\times 784}$, and $\mathbf{W}_2 \in \mathbb{R}^{784\times 2}$. Hidden-layer weights are initialized from $\mathcal{U}(-0.7, 0.7)$ as suggested in the assignment specification.
+
+Training is posed as unsupervised regression using $\mathbf{x}_i$ as both input and target, minimizing the mean squared error (MSE):
+\begin{equation}
+  \mathcal{L}_{\text{MSE}} = \frac{1}{N d} \sum_{i=1}^{N} \|\hat{\mathbf{x}}_i - \mathbf{x}_i\|_2^2.
+  \label{eq:mse}
+\end{equation}
+Because a 2-unit sigmoid bottleneck is prone to saturating in suboptimal local minima, we optimize with Adam ($\eta = 10^{-3}$) and wrap training in a multi-trial loop (up to $5$ independent initializations), stopping early once training MSE falls below $0.07$. Using Keras's functional \texttt{Model} API, we expose both the full network ($\mathbf{x} \mapsto \hat{\mathbf{x}}$) and the standalone encoder ($\mathbf{x} \mapsto \mathbf{h}$) sharing layer weights, enabling direct 2-D visualization of test-set embeddings colored by $y_i$.
+
+\subsection{Task 3: Masked Image Restoration}
+To restore occluded digits, we define a stochastic masking operator $\tilde{\mathbf{x}}_i = M(\mathbf{x}_i)$ that reshapes $\mathbf{x}_i$ back to $28\times 28$ and overwrites a contiguous region with a constant uninformative value $v_{\text{mask}} = 1.0$ (matching the solid bar appearance in the assignment reference figures under inverted grayscale rendering). Three mask geometries are implemented:
+\begin{itemize}
+  \item \textbf{Horizontal stripe:} $h$ consecutive rows across all $28$ columns ($28h$ pixels), placed at a random row offset $r_0 \in [0, 28-h]$.
+  \item \textbf{Vertical stripe:} $w$ consecutive columns across all $28$ rows ($28w$ pixels), placed at a random column offset $c_0 \in [0, 28-w]$.
+  \item \textbf{Rectangular patch:} an $h \times w$ block ($hw$ pixels) at a random corner $(r_0, c_0)$.
+\end{itemize}
+
+The network retains the shallow sigmoid--linear structure~\eqref{eq:encoder}--\eqref{eq:decoder} but increases bottleneck capacity to $m = 128$ hidden units, since 2-D plotting is no longer needed and finer spatial strokes must be reconstructed. Following the denoising autoencoder paradigm, the network takes $\tilde{\mathbf{x}}_i$ as input and minimizes~\eqref{eq:mse} against the clean target $\mathbf{x}_i$. Rather than training a separate model per mask type, we construct a $2\times$ augmented training set with \emph{mixed} masks (random geometry, location, and $10\%$--$65\%$ area) so a single model learns to handle all occlusion types.
+
+\subsection{Implementation Notes and Problems Encountered}
+Two practical issues surfaced during development:
+\begin{enumerate}
+  \item \emph{Keras~3 input shape syntax:} passing \texttt{Input(shape=(784))} (missing trailing comma) is invalid in modern Keras~3 and must be written \texttt{Input(shape=(784,))}.
+  \item \emph{Visualization clipping:} because the output layer uses \texttt{linear} activation, reconstructed pixels can slightly overshoot $[0,1]$; outputs are clipped to $[0,1]$ solely for display while exact unclipped predictions are used for MSE computation.
+\end{enumerate}
