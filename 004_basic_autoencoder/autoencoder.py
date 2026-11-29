@@ -1,4 +1,4 @@
-# Task 2: Build and train a shallow 784 -> 2 -> 784 autoencoder in Keras.
+# Autoencoder used for the MNIST reconstruction tasks.
 
 from keras.initializers import RandomUniform
 from keras.layers import Dense, Input
@@ -7,7 +7,6 @@ from keras.optimizers import Adam
 
 
 def build_autoencoder(input_size=784, encoded_size=2, learning_rate=1e-3):
-    # Define layers: 784 inputs -> 2 sigmoid hidden units -> 784 linear outputs
     layer_0 = Input(shape=(input_size,))
     layer_1 = Dense(
         encoded_size,
@@ -16,7 +15,7 @@ def build_autoencoder(input_size=784, encoded_size=2, learning_rate=1e-3):
     )(layer_0)
     layer_2 = Dense(input_size, activation="linear")(layer_1)
 
-    # Separate encoder model to read the 2D hidden representation
+    # Keep a model that returns just the compressed representation.
     encoder = Model(inputs=layer_0, outputs=layer_1)
     full_model = Model(inputs=layer_0, outputs=layer_2)
 
@@ -42,7 +41,7 @@ def train_autoencoder(
     best_model = None
     best_mse = float("inf")
 
-    # Retry training if a trial gets stuck in a poor local minimum
+    # Try a few initializations in case one gets stuck in a poor minimum.
     for trial in range(1, max_trials + 1):
         encoder, full_model = build_autoencoder(
             input_size=input_size,

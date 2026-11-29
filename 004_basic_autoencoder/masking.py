@@ -1,10 +1,10 @@
-# Task 3: Masking utilities for horizontal stripes, vertical stripes, and rectangular patches.
+# Masking helpers for the image restoration task.
 
 import numpy as np
 
 
 def _choose_patch_shape(rng, target_pixels):
-    # Pick random rectangular dimensions (h, w) with area close to target_pixels
+    # Choose a rectangle with roughly the requested number of pixels.
     min_h = max(2, int(np.ceil(target_pixels / 28)))
     max_h = min(28, max(min_h, int(np.sqrt(target_pixels) * 1.5)))
     h = int(rng.integers(min_h, max_h + 1))
@@ -21,7 +21,7 @@ def apply_masks(
     mask_value=1.0,
     seed=42,
 ):
-    # Apply horizontal, vertical, patch, or mixed masks to flattened 28x28 images
+    # Work with 28x28 images while applying the masks.
     rng = np.random.default_rng(seed)
     n_samples = X_flat.shape[0]
     images = np.reshape(X_flat, (n_samples, 28, 28)).copy()

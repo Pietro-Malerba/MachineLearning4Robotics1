@@ -1,5 +1,3 @@
-# Entrypoint for running the MNIST basic autoencoder assignment.
-
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -7,27 +5,27 @@ from autoencoder import train_autoencoder
 from data import load_mnist_pair
 from masking import apply_masks
 
-# Parametric two-class selection (any two digits from 0..9)
+# Digits to compare
 CLASSES = (5, 7)
 
-# Set which task(s) to run: 2, 3, or "all"
+# Choose task 2, task 3, or "all"
 TASK_TO_RUN = 3
 
-# Task 2 hyperparameters
+# Task 2 settings
 TASK2_LR = 1e-3
 TASK2_EPOCHS = 50
 TASK2_BATCH_SIZE = 64
 TASK2_TARGET_MSE = 0.07
 TASK2_MAX_TRIALS = 5
 
-# Task 3 hyperparameters
+# Task 3 settings
 TASK3_HIDDEN_UNITS = 128
 TASK3_LR = 1e-3
 TASK3_EPOCHS = 40
 TASK3_BATCH_SIZE = 64
 TASK3_MASK_VALUE = 1.0
 
-# Matched coverage levels (~14% to ~86% of 784 pixels) across mask types
+# Similar mask coverage levels for each mask type
 COVERAGE_LEVELS = [
     ("14%", 4, (11, 10)),
     ("29%", 8, (15, 15)),
@@ -37,9 +35,7 @@ COVERAGE_LEVELS = [
     ("86%", 24, (26, 26)),
 ]
 
-
 def plot_embeddings(embeddings, y_test, classes, test_mse, save_path):
-    # Plot 2D hidden-layer outputs colored by true digit class
     plt.figure(figsize=(7, 6))
     for digit in classes:
         mask = y_test == digit
@@ -83,7 +79,7 @@ def run_task2(X_train, X_test, y_test, classes):
 
 
 def _evaluate_mask_condition(model, X_test, y_test, classes, mask_type, fixed_size, seed):
-    # Generate masked test set and compute overall + per-class MSE
+    # Compare reconstruction error overall and for each digit.
     X_masked = apply_masks(
         X_test,
         mask_type=mask_type,
@@ -100,7 +96,7 @@ def _evaluate_mask_condition(model, X_test, y_test, classes, mask_type, fixed_si
 
 
 def plot_task3_examples(model, X_test, y_test, classes, save_path):
-    # Show Masked | Reconstructed | Original for one sample per class and mask type
+    # Show one example of each digit for every mask type.
     sample_indices = [int(np.where(y_test == c)[0][0]) for c in classes]
     configs = [
         ("Horizontal (8 rows)", "horizontal", 8),
@@ -144,14 +140,14 @@ def plot_task3_examples(model, X_test, y_test, classes, save_path):
 
 
 def plot_task3_sweep(model, X_test, y_test, classes, results, save_path):
-    # Top rows: visual degradation across coverage levels; Bottom: MSE curves
+    # The top rows show examples; the bottom row compares reconstruction errors.
     sample_indices = [int(np.where(y_test == c)[0][0]) for c in classes]
     n_levels = len(COVERAGE_LEVELS)
 
     fig = plt.figure(figsize=(12, 8))
     gs = fig.add_gridspec(3, n_levels, height_ratios=[1, 1, 1.5])
 
-    # Show patch masking sweep visually for one sample of each class
+    # Use one test image per digit to compare patch sizes.
     for c_row, idx in enumerate(sample_indices):
         orig = X_test[idx : idx + 1]
         for col, (pct_label, _, patch_size) in enumerate(COVERAGE_LEVELS):
@@ -165,7 +161,7 @@ def plot_task3_sweep(model, X_test, y_test, classes, results, save_path):
             recon = np.clip(model.predict(masked, verbose=0), 0.0, 1.0)
             mse = float(np.mean((recon - orig) ** 2))
 
-            # Stack masked (top) and reconstructed (bottom) side by side in one image
+            # Put the masked image beside its reconstruction.
             pair_img = np.hstack([np.reshape(masked, (28, 28)), np.reshape(recon, (28, 28))])
             ax = fig.add_subplot(gs[c_row, col])
             ax.imshow(pair_img, cmap="gray_r", vmin=0.0, vmax=1.0)
@@ -175,7 +171,7 @@ def plot_task3_sweep(model, X_test, y_test, classes, results, save_path):
             if col == 0:
                 ax.set_ylabel(f"Digit {classes[c_row]}\n(Mask | Recon)", fontsize=8)
 
-    # Bottom left: MSE by mask type across coverage levels
+    # Compare error across mask types.
     pct_values = [int(pct.rstrip("%")) for pct, _, _ in COVERAGE_LEVELS]
     ax_type = fig.add_subplot(gs[2, : n_levels // 2])
     for mtype in ("horizontal", "vertical", "patch"):
@@ -187,7 +183,7 @@ def plot_task3_sweep(model, X_test, y_test, classes, results, save_path):
     ax_type.legend()
     ax_type.grid(True, alpha=0.3)
 
-    # Bottom right: MSE by digit class (averaged over the 3 mask types)
+    # Compare digits, averaging over the three mask types.
     ax_cls = fig.add_subplot(gs[2, n_levels // 2 :])
     for c in classes:
         ys = [
@@ -209,7 +205,7 @@ def plot_task3_sweep(model, X_test, y_test, classes, results, save_path):
 def run_task3(X_train, X_test, y_test, classes):
     print("\n--- Task 3: Masked Image Restoration Autoencoder ---")
 
-    # Build augmented masked training set (2x) covering all mask types, positions, and sizes
+    # Pair randomly masked inputs with their clean originals.
     X_train_targets = np.concatenate([X_train, X_train], axis=0)
     X_train_masked = np.concatenate(
         [
@@ -231,7 +227,7 @@ def run_task3(X_train, X_test, y_test, classes):
     )
     print(f"Trained restoration model (hidden={TASK3_HIDDEN_UNITS}) | Train MSE: {train_mse:.5f}")
 
-    # Evaluate across mask types and coverage levels
+    # Test each mask type at each coverage level.
     results = {"horizontal": [], "vertical": [], "patch": []}
     print("\nMask % | Type       | Overall MSE | " + " | ".join(f"Digit {c}" for c in classes))
     print("-" * 62)
@@ -254,7 +250,7 @@ def run_task3(X_train, X_test, y_test, classes):
 
 
 def main():
-    # Task 1: Load and preprocess data
+    # Load the selected digits and prepare them for the autoencoder.
     (X_train, y_train), (X_test, y_test) = load_mnist_pair(classes=CLASSES)
     print(f"Classes: {CLASSES} | Train: {X_train.shape} | Test: {X_test.shape}")
 
